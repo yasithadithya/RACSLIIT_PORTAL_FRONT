@@ -14,7 +14,7 @@ export interface Project {
   targetBeneficiaries?: string;
   sponsors: { name: string; contactInfo: string }[];
   externalLinks: { label: string; url: string }[];
-  status: 'proposed' | 'approved' | 'ongoing' | 'completed' | 'reported';
+  status: 'proposed' | 'approved' | 'ongoing' | 'completed' | 'reported' | 'rejected' | 'cancelled';
   statusHistory: any[];
   createdAt: string;
 }

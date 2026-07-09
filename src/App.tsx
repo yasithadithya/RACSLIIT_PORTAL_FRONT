@@ -21,6 +21,7 @@ import ReportViewerPage from './pages/ReportViewerPage';
 import MemberManagementPage from './pages/MemberManagementPage';
 import Layout from './components/Layout';
 import { useAuthStore } from './store/authStore';
+import { SocketProvider } from './contexts/SocketContext';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const token = useAuthStore((state) => state.token);
@@ -32,36 +33,38 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public routes */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
+    <SocketProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public routes */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-        {/* Protected routes */}
-        <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-        <Route path="/projects" element={<ProtectedRoute><ProjectsPage /></ProtectedRoute>} />
-        <Route path="/projects/:id" element={<ProtectedRoute><ProjectDetailsPage /></ProtectedRoute>} />
-        <Route path="/calendar" element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
-        <Route path="/venue-booking" element={<ProtectedRoute><VenueBookingPage /></ProtectedRoute>} />
-        <Route path="/scanner" element={<ProtectedRoute><ScannerPage /></ProtectedRoute>} />
-        <Route path="/events/:id/qr" element={<ProtectedRoute><EventQRPage /></ProtectedRoute>} />
-        <Route path="/events/:id/attendance" element={<ProtectedRoute><EventAttendancePage /></ProtectedRoute>} />
-        <Route path="/minutes" element={<ProtectedRoute><MinutesArchivePage /></ProtectedRoute>} />
-        <Route path="/events/:eventId/minutes/edit" element={<ProtectedRoute><MinutesEditorPage /></ProtectedRoute>} />
-        <Route path="/events/:eventId/minutes" element={<ProtectedRoute><MinutesViewerPage /></ProtectedRoute>} />
-        <Route path="/my-tasks" element={<ProtectedRoute><ActionItemsDashboard /></ProtectedRoute>} />
-        <Route path="/reports" element={<ProtectedRoute><ReportsDashboardPage /></ProtectedRoute>} />
-        <Route path="/reports/:id" element={<ProtectedRoute><ReportViewerPage /></ProtectedRoute>} />
-        <Route path="/attendance" element={<ProtectedRoute><AttendanceDashboardPage /></ProtectedRoute>} />
-        <Route path="/members" element={<ProtectedRoute><MemberManagementPage /></ProtectedRoute>} />
+          {/* Protected routes */}
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+          <Route path="/projects" element={<ProtectedRoute><ProjectsPage /></ProtectedRoute>} />
+          <Route path="/projects/:id" element={<ProtectedRoute><ProjectDetailsPage /></ProtectedRoute>} />
+          <Route path="/calendar" element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
+          <Route path="/venue-booking" element={<ProtectedRoute><VenueBookingPage /></ProtectedRoute>} />
+          <Route path="/scanner" element={<ProtectedRoute><ScannerPage /></ProtectedRoute>} />
+          <Route path="/events/:id/qr" element={<ProtectedRoute><EventQRPage /></ProtectedRoute>} />
+          <Route path="/events/:id/attendance" element={<ProtectedRoute><EventAttendancePage /></ProtectedRoute>} />
+          <Route path="/minutes" element={<ProtectedRoute><MinutesArchivePage /></ProtectedRoute>} />
+          <Route path="/events/:eventId/minutes/edit" element={<ProtectedRoute><MinutesEditorPage /></ProtectedRoute>} />
+          <Route path="/events/:eventId/minutes" element={<ProtectedRoute><MinutesViewerPage /></ProtectedRoute>} />
+          <Route path="/my-tasks" element={<ProtectedRoute><ActionItemsDashboard /></ProtectedRoute>} />
+          <Route path="/reports" element={<ProtectedRoute><ReportsDashboardPage /></ProtectedRoute>} />
+          <Route path="/reports/:id" element={<ProtectedRoute><ReportViewerPage /></ProtectedRoute>} />
+          <Route path="/attendance" element={<ProtectedRoute><AttendanceDashboardPage /></ProtectedRoute>} />
+          <Route path="/members" element={<ProtectedRoute><MemberManagementPage /></ProtectedRoute>} />
 
-        {/* Redirects */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-    </BrowserRouter>
+          {/* Redirects */}
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </SocketProvider>
   );
 }
 

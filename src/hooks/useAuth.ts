@@ -135,13 +135,14 @@ interface UsersQuery {
   search?: string;
 }
 
-export function useUsers(query: UsersQuery = {}) {
+export function useUsers(query: UsersQuery = {}, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ['users', query],
     queryFn: async () => {
       const res = await apiClient.get('/users', { params: query });
       return res.data;
     },
+    enabled: options.enabled ?? true,
   });
 }
 

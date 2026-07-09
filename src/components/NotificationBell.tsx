@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react';
 import { Bell } from 'lucide-react';
 import apiClient from '../api/client';
 import { useAuthStore } from '../store/authStore';
-import { io, Socket } from 'socket.io-client';
+import { useSocket } from '../contexts/SocketContext';
 
 export default function NotificationBell() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const { user } = useAuthStore();
-  const [_socket, setSocket] = useState<Socket | null>(null);
+  const socket = useSocket();
   const [toast, setToast] = useState<string | null>(null);
 
   const fetchNotifications = async () => {
@@ -23,43 +23,40 @@ export default function NotificationBell() {
   useEffect(() => {
     if (user) {
       fetchNotifications();
-      
-      // Initialize Socket.io connection with auth token
-      const token = localStorage.getItem('accessToken');
-      const newSocket = io(import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000', {
-        auth: { token }
-      });
-      setSocket(newSocket);
-
-      // Listen for notifications
-      newSocket.on('notification', (data: any) => {
-        setNotifications((prev) => [data, ...prev]);
-        setToast(data.message);
-        setTimeout(() => setToast(null), 5000);
-      });
-
-      newSocket.on('newNotification', (data: any) => {
-        setNotifications((prev) => [data, ...prev]);
-        setToast(data.message);
-        setTimeout(() => setToast(null), 5000);
-      });
-
-      // General broadcasts
-      newSocket.on('projectStatusUpdated', (data: any) => {
-        setToast(`Project Status Updated: ${data.status}`);
-        setTimeout(() => setToast(null), 5000);
-      });
-
-      newSocket.on('bookingUpdated', (data: any) => {
-        setToast(`Booking ${data.status}`);
-        setTimeout(() => setToast(null), 5000);
-      });
-
-      return () => {
-        newSocket.disconnect();
-      };
     }
   }, [user]);
+
+  useEffect(() => {
+    if (!socket) return;
+
+    // Listen for notifications
+    const handleNotification = (data: any) => {
+      setNotifications((prev) => [data, ...prev]);
+      setToast(data.message);
+      setTimeout(() => setToast(null), 5000);
+    };
+
+    socket.on('notification', handleNotification);
+    socket.on('newNotification', handleNotification);
+
+    // General broadcasts
+    socket.on('projectStatusUpdated', (data: any) => {
+      setToast(`Project Status Updated: ${data.status}`);
+      setTimeout(() => setToast(null), 5000);
+    });
+
+    socket.on('bookingUpdated', (data: any) => {
+      setToast(`Booking ${data.status}`);
+      setTimeout(() => setToast(null), 5000);
+    });
+
+    return () => {
+      socket.off('notification', handleNotification);
+      socket.off('newNotification', handleNotification);
+      socket.off('projectStatusUpdated');
+      socket.off('bookingUpdated');
+    };
+  }, [socket]);
 
   const markAsRead = async (id: string) => {
     try {
@@ -80,54 +77,58 @@ export default function NotificationBell() {
     <div className="relative">
       {/* Toast Notification (Floating) */}
       {toast && (
-        <div className="fixed bottom-4 right-4 bg-primary-600 text-white px-6 py-3 rounded shadow-lg z-50 animate-bounce">
+        <div className="fixed bottom-4 right-4 bg-primary-600 text-white px-5 py-3 rounded-xl shadow-lg shadow-primary-600/20 z-50 text-sm font-medium">
           {toast}
         </div>
       )}
 
-      <button 
+      <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="relative p-2 text-secondary-100 hover:text-white focus:outline-none"
+        aria-label="Notifications"
+        className="btn-icon relative"
       >
-        <Bell size={24} />
+        <Bell size={18} />
         {unreadCount > 0 && (
-          <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/4 -translate-y-1/4 bg-red-600 rounded-full">
-            {unreadCount}
+          <span className="absolute top-1 right-1 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold leading-none text-white bg-red-600 rounded-full ring-2 ring-white dark:ring-zinc-900">
+            {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {showDropdown && (
-        <div className="absolute right-0 w-80 mt-2 bg-white rounded-md shadow-lg overflow-hidden z-20 border border-gray-200">
-          <div className="flex items-center justify-between px-4 py-2 bg-gray-100 border-b">
-            <h3 className="text-sm font-semibold text-gray-800">Notifications</h3>
-            <button 
-              onClick={() => markAsRead('all')}
-              className="text-xs text-primary-600 hover:underline"
-            >
-              Mark all read
-            </button>
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setShowDropdown(false)} />
+          <div className="absolute right-0 bottom-full mb-2 w-80 bg-white dark:bg-zinc-900 rounded-xl shadow-lg shadow-zinc-900/10 overflow-hidden z-20 border border-zinc-200 dark:border-zinc-800">
+            <div className="flex items-center justify-between px-4 py-3 bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800">
+              <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">Notifications</h3>
+              <button
+                onClick={() => markAsRead('all')}
+                className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
+              >
+                Mark all read
+              </button>
+            </div>
+            <div className="max-h-72 overflow-y-auto">
+              {notifications.length === 0 ? (
+                <p className="p-6 text-sm text-zinc-400 dark:text-zinc-500 text-center">No notifications</p>
+              ) : (
+                notifications.map((n) => (
+                  <div
+                    key={n._id}
+                    className={`px-4 py-3 border-b border-zinc-100 dark:border-zinc-800/80 last:border-0 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 cursor-pointer transition-colors ${n.read ? 'opacity-60' : 'bg-primary-50/50 dark:bg-primary-500/5'}`}
+                    onClick={() => {
+                      if (!n.read) markAsRead(n._id);
+                      setShowDropdown(false);
+                    }}
+                  >
+                    <p className="text-sm text-zinc-800 dark:text-zinc-200">{n.message}</p>
+                    <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{new Date(n.createdAt).toLocaleTimeString()}</p>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
-          <div className="max-h-64 overflow-y-auto">
-            {notifications.length === 0 ? (
-              <p className="p-4 text-sm text-gray-500 text-center">No notifications</p>
-            ) : (
-              notifications.map((n) => (
-                <div 
-                  key={n._id} 
-                  className={`px-4 py-3 border-b hover:bg-gray-50 cursor-pointer ${n.read ? 'opacity-60' : 'bg-blue-50'}`}
-                  onClick={() => {
-                    if (!n.read) markAsRead(n._id);
-                    setShowDropdown(false);
-                  }}
-                >
-                  <p className="text-sm text-gray-800">{n.message}</p>
-                  <p className="text-xs text-gray-500 mt-1">{new Date(n.createdAt).toLocaleTimeString()}</p>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+        </>
       )}
     </div>
   );

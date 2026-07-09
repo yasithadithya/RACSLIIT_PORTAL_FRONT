@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLogin } from '../hooks/useAuth';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import ThemeToggle from '../components/ThemeToggle';
+import { Eye, EyeOff, Sparkles } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -19,29 +20,33 @@ export default function LoginPage() {
     : null;
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-secondary-800 via-secondary-700 to-secondary-900 relative overflow-hidden">
+    <div className="flex items-center justify-center min-h-screen bg-zinc-50 dark:bg-zinc-950 relative overflow-hidden transition-colors duration-200">
       {/* Decorative background elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-secondary-400/10 rounded-full blur-3xl" />
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-0 left-1/4 w-[32rem] h-[32rem] bg-primary-200/40 dark:bg-primary-900/20 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 right-1/4 w-[28rem] h-[28rem] bg-secondary-200/40 dark:bg-secondary-900/20 rounded-full blur-3xl" />
+      </div>
+
+      <div className="absolute top-5 right-5 z-10">
+        <ThemeToggle className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm" />
       </div>
 
       <div className="w-full max-w-md mx-4 relative z-10">
         {/* Logo / Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary-500 text-white mb-4 shadow-lg shadow-primary-500/30">
-            <LogIn className="w-8 h-8" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary-600 text-white mb-4 shadow-lg shadow-primary-600/25">
+            <Sparkles className="w-7 h-7" />
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">RACSLIIT Portal</h1>
-          <p className="text-secondary-200 mt-2 text-sm">Rotaract Club of SLIIT Management System</p>
+          <h1 className="text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight">RACSLIIT Portal</h1>
+          <p className="text-zinc-500 dark:text-zinc-400 mt-2 text-sm">Rotaract Club of SLIIT Management System</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8">
-          <h2 className="text-xl font-semibold text-slate-800 mb-6">Welcome back</h2>
+        <div className="card p-8">
+          <h2 className="text-xl font-semibold text-zinc-900 dark:text-white mb-6">Welcome back</h2>
 
           {errorMessage && (
-            <div className="p-3 mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
+            <div className="p-3 mb-4 text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-lg flex items-start gap-2">
               <span className="shrink-0 mt-0.5">⚠️</span>
               <span>{errorMessage}</span>
             </div>
@@ -49,7 +54,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block mb-1.5 text-sm font-medium text-slate-700">Email</label>
+              <label className="input-label">Email</label>
               <input
                 id="login-email"
                 type="email"
@@ -64,10 +69,10 @@ export default function LoginPage() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-sm font-medium text-slate-700">Password</label>
+                <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Password</label>
                 <Link
                   to="/forgot-password"
-                  className="text-xs text-primary-600 hover:text-primary-700 hover:underline font-medium"
+                  className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hover:underline font-medium"
                 >
                   Forgot password?
                 </Link>
@@ -86,7 +91,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -97,7 +102,7 @@ export default function LoginPage() {
               id="login-submit"
               type="submit"
               disabled={loginMutation.isPending}
-              className="btn-primary w-full py-2.5 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn-primary w-full py-2.5"
             >
               {loginMutation.isPending ? (
                 <span className="flex items-center justify-center gap-2">
@@ -110,17 +115,17 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-slate-100 text-center">
-            <p className="text-sm text-slate-500">
+          <div className="mt-6 pt-6 border-t border-zinc-100 dark:border-zinc-800 text-center">
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
               Don't have an account?{' '}
-              <Link to="/register" className="text-primary-600 hover:text-primary-700 font-medium hover:underline">
+              <Link to="/register" className="text-primary-600 dark:text-primary-400 font-medium hover:underline">
                 Register
               </Link>
             </p>
           </div>
         </div>
 
-        <p className="text-center text-secondary-300 text-xs mt-6">
+        <p className="text-center text-zinc-400 dark:text-zinc-600 text-xs mt-6">
           © {new Date().getFullYear()} Rotaract Club of SLIIT. All rights reserved.
         </p>
       </div>

@@ -34,49 +34,49 @@ export default function MinutesViewerPage() {
     }
   };
 
-  if (loading) return <div className="p-8 text-center">Loading minutes...</div>;
-  if (!minutes) return <div className="p-8 text-center text-red-500">Minutes not found.</div>;
+  if (loading) return <div className="p-8 text-center text-zinc-500 dark:text-zinc-400">Loading minutes...</div>;
+  if (!minutes) return <div className="p-8 text-center text-red-500 dark:text-red-400">Minutes not found.</div>;
 
   return (
-    <div className="p-8 min-h-screen bg-slate-50">
-      <div className="max-w-4xl mx-auto bg-white rounded-lg shadow-none p-8 border border-slate-200">
-        <div className="flex justify-between items-center mb-8 border-b pb-4">
-          <h1 className="text-3xl font-bold text-slate-800">Meeting Minutes</h1>
+    <div className="p-8 min-h-screen bg-zinc-50 dark:bg-zinc-950">
+      <div className="max-w-4xl mx-auto card p-8">
+        <div className="flex justify-between items-center mb-8 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+          <h1 className="text-3xl font-bold text-zinc-900 dark:text-white">Meeting Minutes</h1>
           <span className={`px-3 py-1 font-bold rounded-full text-sm ${
-            minutes.status === 'approved' ? 'bg-green-100 text-green-800' :
-            minutes.status === 'pending_approval' ? 'bg-yellow-100 text-yellow-800' :
-            'bg-slate-100 text-slate-800'
+            minutes.status === 'approved' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-400' :
+            minutes.status === 'pending_approval' ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400' :
+            'bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-300'
           }`}>
             {minutes.status.toUpperCase()}
           </span>
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold mb-2 text-slate-800">Agenda Items</h3>
-          <ul className="list-disc pl-6 text-slate-700">
+          <h3 className="text-xl font-semibold mb-2 text-zinc-900 dark:text-white">Agenda Items</h3>
+          <ul className="list-disc pl-6 text-zinc-700 dark:text-zinc-300">
             {minutes.agendaItems.map((item: string, i: number) => <li key={i}>{item}</li>)}
           </ul>
         </div>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold mb-2 text-slate-800">Decisions</h3>
-          <ul className="list-disc pl-6 text-slate-700">
+          <h3 className="text-xl font-semibold mb-2 text-zinc-900 dark:text-white">Decisions</h3>
+          <ul className="list-disc pl-6 text-zinc-700 dark:text-zinc-300">
             {minutes.decisions.map((item: string, i: number) => <li key={i}>{item}</li>)}
           </ul>
         </div>
 
         <div className="mb-8">
-          <h3 className="text-xl font-semibold mb-2 text-slate-800">Discussion Notes</h3>
-          <div className="prose max-w-none bg-slate-50 p-4 rounded border">
+          <h3 className="text-xl font-semibold mb-2 text-zinc-900 dark:text-white">Discussion Notes</h3>
+          <div className="prose dark:prose-invert max-w-none bg-zinc-50 dark:bg-zinc-800/60 p-4 rounded border border-zinc-200 dark:border-zinc-800">
             <ReactMarkdown>{minutes.discussionNotes}</ReactMarkdown>
           </div>
         </div>
 
         {user?.role?.permissions?.some((p: any) => p.resource === 'all' || p.resource === 'minutes') && minutes.status === 'pending_approval' && (
-          <div className="mt-8 pt-6 border-t flex justify-end">
+          <div className="mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-800 flex justify-end">
             <button
               onClick={handleApprove}
-              className="px-6 py-2 bg-green-600 text-white font-bold rounded hover:bg-green-700"
+              className="btn-primary bg-emerald-600 hover:bg-emerald-700"
             >
               Approve Minutes
             </button>

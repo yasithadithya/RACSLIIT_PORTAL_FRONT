@@ -6,23 +6,23 @@ export default function AttendanceDashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const { data, isLoading } = useAttendanceSummary();
 
-  if (isLoading) return <div className="p-8 text-center text-slate-500">Loading attendance data...</div>;
+  if (isLoading) return <div className="p-8 text-center text-zinc-500 dark:text-zinc-400">Loading attendance data...</div>;
 
   const summary = data?.memberStats || [];
   const totalEvents = data?.totalEvents || 0;
 
   // Filter by search
-  const filteredSummary = summary.filter((stat: any) => 
+  const filteredSummary = summary.filter((stat: any) =>
     `${stat.user?.firstName} ${stat.user?.lastName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
     stat.user?.sliitIndex?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const exportCSV = () => {
     if (!summary.length) return;
-    const csvContent = "data:text/csv;charset=utf-8," 
+    const csvContent = "data:text/csv;charset=utf-8,"
       + "Index,First Name,Last Name,Avenue,Attended Events,Total Events,Percentage\n"
       + summary.map((s: any) => `${s.user.sliitIndex},${s.user.firstName},${s.user.lastName},${s.user.avenue || 'N/A'},${s.attendedCount},${totalEvents},${s.percentage}%`).join("\n");
-    
+
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -38,16 +38,16 @@ export default function AttendanceDashboardPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Attendance Dashboard</h1>
-          <p className="text-slate-500 mt-1">Track club-wide member participation across all events.</p>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight">Attendance Dashboard</h1>
+          <p className="text-zinc-500 dark:text-zinc-400 mt-1">Track club-wide member participation across all events.</p>
         </div>
-        <button onClick={exportCSV} className="btn-primary flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 border-emerald-600">
+        <button onClick={exportCSV} className="btn-primary bg-emerald-600 hover:bg-emerald-700">
           <Download className="w-4 h-4" />
           Export Report
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="card bg-primary-600 text-white border-primary-600">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
@@ -62,39 +62,39 @@ export default function AttendanceDashboardPage() {
 
         <div className="card">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center">
-              <Clock className="w-6 h-6 text-slate-600" />
+            <div className="w-12 h-12 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+              <Clock className="w-6 h-6 text-zinc-600 dark:text-zinc-300" />
             </div>
             <div>
-              <p className="text-slate-500 font-medium">Average Attendance</p>
-              <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
+              <p className="text-zinc-500 dark:text-zinc-400 font-medium">Average Attendance</p>
+              <h2 className="text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
                 {summary.length > 0 ? Math.round(summary.reduce((acc: number, curr: any) => acc + curr.percentage, 0) / summary.length) : 0}%
               </h2>
             </div>
           </div>
         </div>
 
-        <div className="card border-red-200 bg-red-50">
+        <div className="card border-red-200 dark:border-red-500/20 bg-red-50 dark:bg-red-500/5">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-              <AlertCircle className="w-6 h-6 text-red-600" />
+            <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-500/15 flex items-center justify-center">
+              <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
             </div>
             <div>
-              <p className="text-red-800 font-medium">Below Threshold (&lt;50%)</p>
-              <h2 className="text-3xl font-bold text-red-700 tracking-tight">{membersBelowThreshold.length} Members</h2>
+              <p className="text-red-800 dark:text-red-400 font-medium">Below Threshold (&lt;50%)</p>
+              <h2 className="text-3xl font-bold text-red-700 dark:text-red-400 tracking-tight">{membersBelowThreshold.length} Members</h2>
             </div>
           </div>
         </div>
       </div>
 
       <div className="card p-0 overflow-hidden">
-        <div className="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-          <h3 className="font-semibold text-slate-900">Member Attendance Stats</h3>
+        <div className="p-4 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 flex justify-between items-center">
+          <h3 className="font-semibold text-zinc-900 dark:text-white">Member Attendance Stats</h3>
           <div className="relative w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
-            <input 
-              className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg bg-white text-sm focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-shadow" 
-              placeholder="Search members..." 
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 w-4 h-4" />
+            <input
+              className="input-field pl-9"
+              placeholder="Search members..."
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -103,41 +103,41 @@ export default function AttendanceDashboardPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="bg-white border-b border-slate-100">
+            <thead className="bg-white dark:bg-zinc-900 border-b border-zinc-100 dark:border-zinc-800">
               <tr>
-                <th className="py-3 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Member</th>
-                <th className="py-3 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Index</th>
-                <th className="py-3 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Avenue</th>
-                <th className="py-3 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Events Attended</th>
-                <th className="py-3 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Percentage</th>
+                <th className="py-3 px-6 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Member</th>
+                <th className="py-3 px-6 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Index</th>
+                <th className="py-3 px-6 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Avenue</th>
+                <th className="py-3 px-6 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider text-center">Events Attended</th>
+                <th className="py-3 px-6 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Percentage</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50 bg-white">
+            <tbody className="divide-y divide-zinc-50 dark:divide-zinc-800 bg-white dark:bg-zinc-900">
               {filteredSummary.map((stat: any) => (
-                <tr key={stat.user._id} className="hover:bg-slate-50 transition-colors">
+                <tr key={stat.user._id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors">
                   <td className="py-4 px-6 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">
+                    <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center text-xs font-bold text-zinc-600 dark:text-zinc-300">
                       {stat.user.firstName?.[0]}{stat.user.lastName?.[0]}
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-slate-900">{stat.user.firstName} {stat.user.lastName}</div>
-                      <div className="text-xs text-slate-500">{stat.user.email}</div>
+                      <div className="text-sm font-semibold text-zinc-900 dark:text-white">{stat.user.firstName} {stat.user.lastName}</div>
+                      <div className="text-xs text-zinc-500 dark:text-zinc-400">{stat.user.email}</div>
                     </div>
                   </td>
-                  <td className="py-4 px-6 text-sm text-slate-500 font-mono">{stat.user.sliitIndex}</td>
-                  <td className="py-4 px-6 text-sm text-slate-500">{stat.user.avenue || 'N/A'}</td>
-                  <td className="py-4 px-6 text-sm text-slate-900 font-medium text-center">
-                    {stat.attendedCount} <span className="text-slate-400">/ {totalEvents}</span>
+                  <td className="py-4 px-6 text-sm text-zinc-500 dark:text-zinc-400 font-mono">{stat.user.sliitIndex}</td>
+                  <td className="py-4 px-6 text-sm text-zinc-500 dark:text-zinc-400">{stat.user.avenue || 'N/A'}</td>
+                  <td className="py-4 px-6 text-sm text-zinc-900 dark:text-white font-medium text-center">
+                    {stat.attendedCount} <span className="text-zinc-400 dark:text-zinc-500">/ {totalEvents}</span>
                   </td>
                   <td className="py-4 px-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-24 bg-slate-100 rounded-full h-2">
-                        <div 
-                          className={`h-full rounded-full ${stat.percentage >= 75 ? 'bg-emerald-500' : stat.percentage >= 50 ? 'bg-amber-500' : 'bg-red-500'}`} 
+                      <div className="w-24 bg-zinc-100 dark:bg-zinc-800 rounded-full h-2">
+                        <div
+                          className={`h-full rounded-full ${stat.percentage >= 75 ? 'bg-emerald-500' : stat.percentage >= 50 ? 'bg-amber-500' : 'bg-red-500'}`}
                           style={{ width: `${Math.min(stat.percentage, 100)}%` }}
                         ></div>
                       </div>
-                      <span className={`text-sm font-bold ${stat.percentage >= 75 ? 'text-emerald-700' : stat.percentage >= 50 ? 'text-amber-700' : 'text-red-700'}`}>
+                      <span className={`text-sm font-bold ${stat.percentage >= 75 ? 'text-emerald-700 dark:text-emerald-400' : stat.percentage >= 50 ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400'}`}>
                         {stat.percentage}%
                       </span>
                     </div>
@@ -146,7 +146,7 @@ export default function AttendanceDashboardPage() {
               ))}
               {filteredSummary.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-500">
+                  <td colSpan={5} className="py-8 text-center text-zinc-500 dark:text-zinc-400">
                     No members found matching your search.
                   </td>
                 </tr>
