@@ -114,12 +114,12 @@ export default function CreateEventModal({ isOpen, onClose, eventToEdit, default
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-xl w-full max-w-2xl my-auto">
-        <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-zinc-800">
-          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+      <div className="bg-white dark:bg-slate-900 rounded-lg shadow-xl w-full max-w-2xl my-auto">
+        <div className="flex justify-between items-center p-6 border-b border-slate-100 dark:border-slate-800">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
             {isEditing ? 'Edit Event' : 'Create New Event'}
           </h2>
-          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -197,10 +197,10 @@ export default function CreateEventModal({ isOpen, onClose, eventToEdit, default
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">Recurring events are expanded on the calendar and iCal feed based on this pattern; occurrences are not stored individually.</p>
+            <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Recurring events are expanded on the calendar and iCal feed based on this pattern; occurrences are not stored individually.</p>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
             <button type="button" onClick={onClose} className="btn-ghost flex-1">
               Cancel
             </button>

@@ -75,8 +75,8 @@ export default function VenueBookingPage() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight">Venue Bookings</h1>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-1">Request and manage venue reservations for club events.</p>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Venue Bookings</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Request and manage venue reservations for club events.</p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
@@ -87,7 +87,7 @@ export default function VenueBookingPage() {
       </div>
 
       <div className="card p-0 overflow-hidden">
-        <div className="p-4 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 flex gap-4">
+        <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex gap-4">
           <select
             className="w-full md:w-48 input-field"
             value={filterVenue}
@@ -113,47 +113,47 @@ export default function VenueBookingPage() {
         </div>
 
         {isLoading ? (
-          <div className="p-12 text-center text-zinc-500 dark:text-zinc-400">Loading bookings...</div>
+          <div className="p-12 text-center text-slate-500 dark:text-slate-400">Loading bookings...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left border-collapse">
-              <thead className="bg-white dark:bg-zinc-900 border-b border-zinc-100 dark:border-zinc-800">
+              <thead className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
                 <tr>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Venue</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Event Details</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Time Slot</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Status</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider text-right">Actions</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Venue</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Event Details</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Time Slot</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-50 dark:divide-zinc-800 bg-white dark:bg-zinc-900">
+              <tbody className="divide-y divide-slate-50 dark:divide-slate-800 bg-white dark:bg-slate-900">
                 {bookings.map((booking: any) => (
-                  <tr key={booking._id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors">
+                  <tr key={booking._id} className="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 font-semibold text-zinc-900 dark:text-white">
-                        <MapPin className="w-4 h-4 text-zinc-400" />
+                      <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                        <MapPin className="w-4 h-4 text-slate-400" />
                         {booking.venue}
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-semibold text-zinc-900 dark:text-white">{booking.title}</div>
-                      <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Requested by: {booking.requestedBy?.firstName} {booking.requestedBy?.lastName}</div>
+                      <div className="text-sm font-semibold text-slate-900 dark:text-white">{booking.title}</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Requested by: {booking.requestedBy?.firstName} {booking.requestedBy?.lastName}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-1.5 text-sm text-zinc-700 dark:text-zinc-300">
-                        <CalendarIcon className="w-4 h-4 text-zinc-400" />
+                      <div className="flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300">
+                        <CalendarIcon className="w-4 h-4 text-slate-400" />
                         {new Date(booking.startTime).toLocaleDateString()}
                       </div>
-                      <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                        <Clock className="w-3 h-3 text-zinc-400" />
+                      <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        <Clock className="w-3 h-3 text-slate-400" />
                         {new Date(booking.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {new Date(booking.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold capitalize ${
-                        booking.status === 'approved' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-400' :
-                        booking.status === 'rejected' ? 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-400' :
-                        'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400'
+                      <span className={`capitalize ${
+                        booking.status === 'approved' ? 'badge-approved' :
+                        booking.status === 'rejected' ? 'badge-danger' :
+                        'badge-warning'
                       }`}>
                         {booking.status}
                       </span>
@@ -184,7 +184,7 @@ export default function VenueBookingPage() {
                               deleteMutation.mutate(booking._id);
                             }
                           }}
-                          className="mt-2 p-1.5 text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded"
+                          className="mt-2 p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded"
                           title="Delete"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -195,7 +195,7 @@ export default function VenueBookingPage() {
                 ))}
                 {bookings.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-6 py-12 text-center text-zinc-500 dark:text-zinc-400">
+                    <td colSpan={5} className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
                       No bookings found.
                     </td>
                   </tr>
@@ -207,11 +207,11 @@ export default function VenueBookingPage() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-zinc-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-xl max-w-md w-full">
-            <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-zinc-900 dark:text-white">Request Venue</h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 rounded-lg shadow-xl max-w-md w-full">
+            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Request Venue</h2>
+              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                 <XCircle className="w-6 h-6" />
               </button>
             </div>
@@ -299,7 +299,7 @@ export default function VenueBookingPage() {
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}

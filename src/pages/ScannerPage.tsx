@@ -1,133 +1,78 @@
-import { useState, useEffect } from 'react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
-import { ArrowLeft, CheckCircle, Search } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import apiClient from '../api/client';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ScanLine, Search, Calendar as CalendarIcon, MapPin } from 'lucide-react';
+import { useEvents } from '../hooks/useEvents';
+
+const TYPE_BADGE: Record<string, string> = {
+  meeting: 'badge-info',
+  project_session: 'badge-brand',
+  social: 'badge-neutral',
+};
 
 export default function ScannerPage() {
-  const [scanResult, setScanResult] = useState<string | null>(null);
-  const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error', text: string } | null>(null);
-  const [scannedMember, setScannedMember] = useState<{ name: string } | null>(null);
-  const navigate = useNavigate();
+  const [search, setSearch] = useState('');
+  const { data: events, isLoading } = useEvents();
 
-  useEffect(() => {
-    // Add custom styles for scanner to override default html5-qrcode styles
-    const style = document.createElement('style');
-    style.innerHTML = `
-      #qr-reader { border: none !important; }
-      #qr-reader img { display: none !important; }
-      #qr-reader__dashboard_section_csr span { color: transparent !important; }
-      #qr-reader__dashboard_section_swaplink { display: none !important; }
-      #qr-reader__camera_selection { border-radius: 0.375rem; padding: 0.25rem; border-color: #cbd5e1; font-size: 0.875rem; }
-      #qr-reader__dashboard_section_csr button { background-color: #0f172a; color: white; border-radius: 0.375rem; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; border: none; cursor: pointer; }
-    `;
-    document.head.appendChild(style);
-
-    const scanner = new Html5QrcodeScanner(
-      'qr-reader',
-      { fps: 10, qrbox: { width: 250, height: 250 } },
-      /* verbose= */ false
-    );
-
-    scanner.render(
-      async (decodedText) => {
-        // Prevent multiple simultaneous submissions of the same code
-        if (decodedText !== scanResult) {
-          setScanResult(decodedText);
-          try {
-            const response = await apiClient.post('/attendance/check-in', { qrToken: decodedText });
-            setStatusMsg({ type: 'success', text: response.data.message });
-            const member = response.data.record?.userId;
-            setScannedMember(member ? { name: `${member.firstName} ${member.lastName}` } : null);
-            setTimeout(() => { setStatusMsg(null); setScanResult(null); setScannedMember(null); }, 3000);
-          } catch (error: any) {
-            setStatusMsg({ type: 'error', text: error.response?.data?.message || 'Check-in failed' });
-            setTimeout(() => { setStatusMsg(null); setScanResult(null); }, 3000);
-          }
-        }
-      },
-      (_error) => {
-        // Ignored, happens constantly when scanning
-      }
-    );
-
-    return () => {
-      scanner.clear().catch(error => console.error('Failed to clear scanner', error));
-      document.head.removeChild(style);
-    };
-  }, [scanResult]);
+  const upcoming = useMemo(() => {
+    const now = Date.now();
+    const cutoff = now - 60 * 60 * 1000; // include sessions that started up to 1h ago
+    return (events || [])
+      .filter((ev) => new Date(ev.endTime).getTime() >= cutoff)
+      .filter((ev) => ev.title.toLowerCase().includes(search.toLowerCase()))
+      .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+  }, [events, search]);
 
   return (
-    <div className="flex-1 flex flex-col h-[calc(100vh-6rem)] -m-6 relative overflow-hidden bg-white dark:bg-zinc-900">
-      {/* Camera Viewfinder Area */}
-      <div className="flex-1 relative bg-zinc-900 overflow-hidden flex flex-col items-center justify-center">
-
-        {/* Desktop Context Header (Overlay) */}
-        <div className="hidden md:flex justify-between items-center px-8 py-6 absolute top-0 left-0 w-full z-20 bg-gradient-to-b from-black/50 to-transparent">
-          <div className="flex items-center gap-4">
-            <button onClick={() => navigate(-1)} className="bg-white/20 hover:bg-white/40 p-2 rounded-full backdrop-blur-sm transition-colors text-white">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div>
-              <h2 className="text-xl font-semibold text-white">Event Attendance Scanner</h2>
-              <p className="text-sm text-white/80">Scan QR to mark attendance</p>
-            </div>
-          </div>
-        </div>
-
-        {/* The HTML5 QR Scanner Container */}
-        <div className="w-full h-full relative z-10 flex items-center justify-center bg-transparent">
-          <div id="qr-reader" className="w-full max-w-md mx-auto bg-white/90 backdrop-blur-md rounded-xl shadow-2xl overflow-hidden border-0"></div>
-        </div>
-
-        {/* Mobile Instructions */}
-        <div className="md:hidden absolute bottom-32 w-full text-center px-4 z-20">
-          <p className="text-white bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full inline-block text-xs font-semibold">
-            Align QR code within frame
-          </p>
-        </div>
-
-        {/* Error overlay */}
-        {statusMsg?.type === 'error' && (
-          <div className="absolute top-20 left-1/2 transform -translate-x-1/2 z-50">
-            <div className="bg-red-600 text-white px-6 py-3 rounded-full shadow-lg font-semibold flex items-center gap-2">
-              <span>{statusMsg.text}</span>
-            </div>
-          </div>
-        )}
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Mark Attendance</h1>
+        <p className="text-slate-500 dark:text-zinc-400 mt-1 text-sm">
+          Choose a meeting or project session to start scanning members' personal QR codes.
+        </p>
       </div>
 
-      {/* Member Profile Summary (Bottom Sheet) */}
-      <div className="bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800 p-6 z-20 relative">
-        <div className="flex items-start gap-4">
-          <div className="relative">
-            <div className="w-16 h-16 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center border-2 border-white dark:border-zinc-900 shadow-sm overflow-hidden text-zinc-500 dark:text-zinc-400">
-               <Search className="w-6 h-6" />
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500 w-4 h-4" />
+        <input
+          className="input-field pl-9"
+          placeholder="Search sessions..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {isLoading ? (
+        <div className="card text-center py-12 text-slate-400 dark:text-zinc-600">Loading sessions...</div>
+      ) : upcoming.length === 0 ? (
+        <div className="card text-center py-12 text-slate-400 dark:text-zinc-600">
+          <CalendarIcon className="w-8 h-8 mx-auto mb-3 opacity-50" />
+          <p className="text-sm">No upcoming meetings or project sessions found.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {upcoming.map((ev) => (
+            <div key={ev._id} className="card-interactive flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="font-semibold text-slate-900 dark:text-white">{ev.title}</h3>
+                <span className={TYPE_BADGE[ev.type] || 'badge-neutral'}>{ev.type.replace('_', ' ')}</span>
+              </div>
+              <div className="text-sm text-slate-500 dark:text-zinc-400 space-y-1">
+                <p className="flex items-center gap-1.5">
+                  <CalendarIcon className="w-3.5 h-3.5 shrink-0" />
+                  {new Date(ev.startTime).toLocaleString()}
+                </p>
+                <p className="flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
+                  {ev.location}
+                </p>
+              </div>
+              <Link to={`/events/${ev._id}/scan`} className="btn-primary justify-center mt-2">
+                <ScanLine className="w-4 h-4" /> Mark Attendance
+              </Link>
             </div>
-          </div>
-          <div className="flex-1">
-            <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">Ready to Scan</h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">Awaiting member QR code...</p>
-          </div>
+          ))}
         </div>
-      </div>
-
-      {/* Success Overlay */}
-      <div className={`absolute inset-0 z-50 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md flex flex-col items-center justify-center transition-opacity duration-300 ${statusMsg?.type === 'success' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-        <div className={`bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-8 rounded-2xl shadow-xl flex flex-col items-center max-w-sm w-full mx-4 transform transition-transform duration-300 ${statusMsg?.type === 'success' ? 'scale-100' : 'scale-95'}`}>
-          <div className="w-20 h-20 bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mb-6">
-            <CheckCircle className="w-10 h-10" />
-          </div>
-          <h2 className="text-3xl font-bold text-zinc-900 dark:text-white text-center mb-2">Attendance Marked!</h2>
-          <p className="text-base text-zinc-500 dark:text-zinc-400 text-center mb-8">
-            <span className="font-semibold text-primary-600">{scannedMember?.name || "Member"}</span> has been checked in.
-          </p>
-
-          <button onClick={() => { setStatusMsg(null); setScanResult(null); }} className="w-full bg-primary-600 text-white text-sm font-semibold py-3 rounded-lg hover:bg-primary-700 transition-colors">
-            Continue Scanning
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

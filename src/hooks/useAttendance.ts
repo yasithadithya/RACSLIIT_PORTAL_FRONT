@@ -45,3 +45,31 @@ export function useManualCheckIn() {
     }
   });
 }
+
+// The current user's own personal identity QR token — used to generate/download
+// a QR code that organizers scan to mark this member's attendance.
+export function useMyQrToken() {
+  return useQuery({
+    queryKey: ['attendance', 'my-qr'],
+    queryFn: async () => {
+      const res = await apiClient.get('/attendance/my-qr');
+      return res.data as { token: string };
+    },
+    staleTime: Infinity,
+  });
+}
+
+// Organizer-side: scan a member's personal QR to mark their attendance for an event.
+export function useScanMemberQr() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ eventId, qrToken }: { eventId: string; qrToken: string }) => {
+      const res = await apiClient.post('/attendance/scan', { eventId, qrToken });
+      return res.data;
+    },
+    onSuccess: (_, { eventId }) => {
+      queryClient.invalidateQueries({ queryKey: ['attendance', 'event', eventId] });
+      queryClient.invalidateQueries({ queryKey: ['attendance', 'summary'] });
+    }
+  });
+}

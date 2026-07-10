@@ -79,11 +79,11 @@ export default function ReportsDashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight">Reports & Analytics</h1>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-1">Insights, metrics, and generated monthly summaries.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Reports Dashboard</h1>
+          <p className="text-slate-500 dark:text-zinc-400 mt-1">Insights, metrics, and generated monthly summaries.</p>
         </div>
         {canGenerate && (
           <div className="flex flex-wrap gap-2">
@@ -128,14 +128,14 @@ export default function ReportsDashboardPage() {
       {/* Analytics Widgets */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Bar Chart */}
-        <div className="card">
-          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4 flex items-center gap-2">
-            <BarChart2 className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+        <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <BarChart2 className="w-5 h-5 text-secondary-600 dark:text-secondary-400" />
             Activity Over Time
           </h3>
           <div className="h-64">
             {monthlyActivityData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-sm text-zinc-400 dark:text-zinc-500">
+              <div className="h-full flex items-center justify-center text-sm text-slate-400 dark:text-zinc-500">
                 Generate a monthly report to see activity trends here.
               </div>
             ) : (
@@ -154,14 +154,14 @@ export default function ReportsDashboardPage() {
         </div>
 
         {/* Pie Chart */}
-        <div className="card">
-          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4 flex items-center gap-2">
-            <PieChartIcon className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+        <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg p-6">
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+            <PieChartIcon className="w-5 h-5 text-secondary-600 dark:text-secondary-400" />
             Projects by Avenue
           </h3>
           <div className="h-64 flex items-center justify-center relative">
             {avenueDistribution.length === 0 ? (
-              <div className="text-sm text-zinc-400 dark:text-zinc-500">
+              <div className="text-sm text-slate-400 dark:text-zinc-500">
                 Generate a "Financial by Avenue" report to see this breakdown.
               </div>
             ) : (
@@ -190,7 +190,7 @@ export default function ReportsDashboardPage() {
                   {avenueDistribution.map((entry, index) => (
                     <div key={entry.name} className="flex items-center gap-2">
                       <span className="w-3 h-3 rounded-full" style={{backgroundColor: COLORS[index % COLORS.length]}}></span>
-                      <span className="text-zinc-600 dark:text-zinc-300 font-medium">{entry.name}</span>
+                      <span className="text-slate-600 dark:text-zinc-300 font-medium">{entry.name}</span>
                     </div>
                   ))}
                 </div>
@@ -200,42 +200,42 @@ export default function ReportsDashboardPage() {
         </div>
       </div>
 
-      <div className="card p-0 overflow-hidden mt-8">
-        <div className="p-4 border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-zinc-400" />
-          <h2 className="font-bold text-zinc-800 dark:text-white">Generated Reports Archive</h2>
+      <div className="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
+        <div className="p-4 border-b border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/60 flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-slate-400" />
+          <h2 className="font-bold text-slate-800 dark:text-white">Generated Reports Archive</h2>
         </div>
 
         {isLoading ? (
-          <div className="p-12 text-center text-zinc-500 dark:text-zinc-400">Loading reports archive...</div>
+          <div className="p-12 text-center text-slate-500 dark:text-zinc-400">Loading reports archive...</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left border-collapse">
-              <thead className="bg-white dark:bg-zinc-900 border-b border-zinc-100 dark:border-zinc-800">
+              <thead className="bg-slate-100 dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800">
                 <tr>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Report Title</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Period</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Generated By</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Date</th>
-                  <th className="px-6 py-3 text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider text-right">Actions</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Report Title</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Period</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Generated By</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Date</th>
+                  <th className="px-6 py-3 text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-50 dark:divide-zinc-800 bg-white dark:bg-zinc-900">
+              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800 bg-white dark:bg-zinc-900">
                 {reports.map((r: any) => (
-                  <tr key={r._id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors">
+                  <tr key={r._id} className="hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-primary-50 dark:bg-primary-500/10 flex items-center justify-center text-primary-600 dark:text-primary-400">
+                        <div className="w-10 h-10 rounded bg-primary-50 dark:bg-primary-500/10 flex items-center justify-center text-primary-600 dark:text-primary-400">
                           <FileText className="w-5 h-5" />
                         </div>
-                        <div className="text-sm font-semibold text-zinc-900 dark:text-white">{r.title}</div>
+                        <div className="text-sm font-semibold text-slate-900 dark:text-white">{r.title}</div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm font-medium text-zinc-700 dark:text-zinc-300">{r.period}</td>
-                    <td className="px-6 py-4 text-sm text-zinc-600 dark:text-zinc-400">
+                    <td className="px-6 py-4 text-sm font-medium text-slate-700 dark:text-zinc-300">{r.period}</td>
+                    <td className="px-6 py-4 text-sm text-slate-600 dark:text-zinc-400">
                       {r.generatedBy?.firstName} {r.generatedBy?.lastName}
                     </td>
-                    <td className="px-6 py-4 text-sm text-zinc-500 dark:text-zinc-400">
+                    <td className="px-6 py-4 text-sm text-slate-500 dark:text-zinc-400">
                       {new Date(r.createdAt).toLocaleDateString(undefined, {
                         month: 'short', day: 'numeric', year: 'numeric'
                       })}
@@ -243,7 +243,7 @@ export default function ReportsDashboardPage() {
                     <td className="px-6 py-4 text-right">
                       <Link
                         to={`/reports/${r._id}`}
-                        className="inline-flex items-center gap-1 text-primary-600 dark:text-primary-400 font-semibold text-sm hover:underline"
+                        className="inline-flex items-center gap-1 text-secondary-600 dark:text-secondary-400 font-semibold text-sm hover:underline"
                       >
                         <Download className="w-4 h-4" /> View / Download
                       </Link>
@@ -252,9 +252,9 @@ export default function ReportsDashboardPage() {
                 ))}
                 {reports.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-6 py-12 text-center text-zinc-500 dark:text-zinc-400">
+                    <td colSpan={5} className="px-6 py-12 text-center text-slate-500 dark:text-zinc-400">
                       <div className="flex flex-col items-center">
-                        <FileText className="w-8 h-8 mb-3 text-zinc-300 dark:text-zinc-700" />
+                        <FileText className="w-8 h-8 mb-3 text-slate-300 dark:text-zinc-700" />
                         <p>No reports generated yet.</p>
                       </div>
                     </td>

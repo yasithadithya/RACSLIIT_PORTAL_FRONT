@@ -182,6 +182,33 @@ export function useRejectUser() {
   });
 }
 
+// ========== Update own profile ==========
+export function useUpdateMyProfile() {
+  const queryClient = useQueryClient();
+  const setUser = useAuthStore((s) => s.setUser);
+
+  return useMutation({
+    mutationFn: async (payload: { firstName?: string; lastName?: string; contactNumber?: string }) => {
+      const res = await apiClient.patch('/users/me', payload);
+      return res.data as User;
+    },
+    onSuccess: (user) => {
+      setUser(user);
+      queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+    },
+  });
+}
+
+// ========== Change own password ==========
+export function useChangeMyPassword() {
+  return useMutation({
+    mutationFn: async (payload: { currentPassword: string; newPassword: string }) => {
+      const res = await apiClient.patch('/users/me/password', payload);
+      return res.data;
+    },
+  });
+}
+
 export function useRoles() {
   return useQuery({
     queryKey: ['roles'],

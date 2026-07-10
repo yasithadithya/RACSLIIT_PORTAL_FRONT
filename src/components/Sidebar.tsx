@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { useLogout } from '../hooks/useAuth';
-import NotificationBell from './NotificationBell';
-import ThemeToggle from './ThemeToggle';
 import {
   LayoutDashboard,
   FolderKanban,
@@ -16,7 +14,6 @@ import {
   Menu,
   X,
   MapPin,
-  Sparkles,
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -50,72 +47,63 @@ export default function Sidebar() {
 
   const sidebarContent = (
     <>
-      {/* Logo */}
-      <div className="flex items-center justify-between h-16 px-5 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
-        <Link to="/dashboard" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white shrink-0 group-hover:bg-primary-700 transition-colors">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <span className="text-base font-bold tracking-tight text-zinc-900 dark:text-white">RACSLIIT</span>
-        </Link>
-        {/* Mobile close button */}
-        <button
-          onClick={() => setMobileOpen(false)}
-          className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-        >
-          <X className="w-5 h-5" />
-        </button>
+      {/* Brand */}
+      <div className="px-6 mb-6 flex flex-col gap-1 shrink-0">
+        <div className="flex items-center justify-between">
+          <Link to="/dashboard" className="text-lg font-bold tracking-tight text-white">
+            Rotaract SLIIT
+          </Link>
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="md:hidden p-1 rounded text-white/70 hover:text-white hover:bg-white/10"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-white/60">Portal Management</p>
       </div>
 
       {/* Nav */}
-      <div className="flex flex-col flex-1 py-4 overflow-y-auto">
-        <nav className="flex-1 px-3 space-y-0.5">
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.name}
-                to={item.path}
-                onClick={() => setMobileOpen(false)}
-                className={`group flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${
-                  isActive
-                    ? 'bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 hover:text-zinc-900 dark:hover:text-zinc-100'
-                }`}
-              >
-                <Icon className={`h-[18px] w-[18px] flex-shrink-0 ${isActive ? 'text-primary-600 dark:text-primary-400' : 'text-zinc-400 dark:text-zinc-500 group-hover:text-zinc-600 dark:group-hover:text-zinc-300'}`} />
-                {item.name}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+      <nav className="flex-1 flex flex-col gap-0.5 overflow-y-auto px-0">
+        {navItems.map((item) => {
+          const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + '/');
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.name}
+              to={item.path}
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center gap-3 px-5 py-3 text-sm border-l-4 transition-colors duration-150 ${
+                isActive
+                  ? 'border-primary-600 bg-white/10 text-white font-semibold'
+                  : 'border-transparent text-white/70 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <Icon className="h-[18px] w-[18px] flex-shrink-0" />
+              {item.name}
+            </Link>
+          );
+        })}
+      </nav>
 
-      {/* User footer */}
-      <div className="border-t border-zinc-200 dark:border-zinc-800 p-3 shrink-0">
-        <div className="flex items-center gap-1 mb-2 px-1">
-          <div className="flex-1" />
-          <ThemeToggle />
-          <NotificationBell />
-        </div>
-        <div className="flex items-center gap-3 min-w-0 px-2 py-2 rounded-lg">
-          <div className="w-9 h-9 rounded-full bg-primary-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
+      {/* Footer */}
+      <div className="mt-auto flex flex-col gap-0.5 border-t border-white/15 pt-3 shrink-0">
+        <div className="flex items-center gap-3 px-5 py-2">
+          <div className="w-8 h-8 rounded-full bg-primary-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
             {user?.firstName?.[0]}{user?.lastName?.[0]}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-zinc-900 dark:text-white truncate">{user?.firstName} {user?.lastName}</p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">{roleName}</p>
+            <p className="text-sm font-semibold text-white truncate">{user?.firstName} {user?.lastName}</p>
+            <p className="text-xs text-white/60 truncate">{roleName}</p>
           </div>
-          <button
-            onClick={handleLogout}
-            aria-label="Logout"
-            title="Logout"
-            className="btn-icon shrink-0 hover:text-red-600 dark:hover:text-red-400"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
         </div>
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-3 px-5 py-2.5 text-sm text-white/70 hover:text-white hover:bg-white/5 transition-colors duration-150"
+        >
+          <LogOut className="h-[18px] w-[18px] flex-shrink-0" />
+          Logout
+        </button>
       </div>
     </>
   );
@@ -125,7 +113,7 @@ export default function Sidebar() {
       {/* Mobile hamburger */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="fixed top-4 left-4 z-40 md:hidden bg-primary-600 text-white p-2 rounded-lg shadow-lg shadow-primary-600/20"
+        className="fixed top-4 left-4 z-40 md:hidden bg-secondary-600 text-white p-2 rounded shadow-lg"
       >
         <Menu className="w-5 h-5" />
       </button>
@@ -140,7 +128,7 @@ export default function Sidebar() {
 
       {/* Sidebar — desktop: always visible, mobile: slide in */}
       <div
-        className={`fixed md:sticky md:top-0 inset-y-0 left-0 z-50 flex flex-col w-64 h-screen bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 transform transition-transform duration-200 ease-in-out ${
+        className={`fixed md:sticky md:top-0 inset-y-0 left-0 z-50 flex flex-col w-[280px] h-screen bg-secondary-600 py-6 transform transition-transform duration-200 ease-in-out ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >

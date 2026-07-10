@@ -40,7 +40,7 @@ export default function ReportViewerPage() {
       {/* Controls (Hidden on print) */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 print:hidden">
         <div>
-          <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 mb-2">
+          <div className="flex items-center gap-2 text-slate-500 dark:text-zinc-400 mb-2">
             <ArrowLeft className="w-4 h-4" />
             <Link to="/reports" className="text-xs font-semibold uppercase tracking-wider hover:underline">
               Back to Reports Dashboard
@@ -50,7 +50,7 @@ export default function ReportViewerPage() {
         <div className="flex gap-3">
           <button
             onClick={() => handlePrint()}
-            className="btn-primary bg-zinc-800 hover:bg-zinc-900 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+            className="btn-primary"
           >
             <Printer className="w-4 h-4" />
             Print / Save as PDF
@@ -59,9 +59,9 @@ export default function ReportViewerPage() {
       </div>
 
       {/* The Document Area — intentionally stays white/paper-like in both themes since it represents a printable document */}
-      <div ref={printRef} className="rounded-xl border border-zinc-200 p-6 shadow-sm print:shadow-none print:border-none print:p-0 bg-white">
+      <div ref={printRef} className="rounded-lg border border-slate-200 p-6 print:shadow-none print:border-none print:p-0 bg-white">
         {/* Document Header */}
-        <div className="border-b-4 border-primary-600 pb-6 mb-8">
+        <div className="border-b-4 border-primary-700 pb-6 mb-8">
           <h2 className="text-xs font-bold text-zinc-400 tracking-[0.2em] uppercase mb-1">Rotaract Club of SLIIT</h2>
           <h1 className="text-4xl font-black text-zinc-900 tracking-tight leading-tight">{report.title}</h1>
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-500">

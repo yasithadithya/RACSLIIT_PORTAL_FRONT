@@ -30,6 +30,7 @@ export const createProjectSchema = z.object({
     estimated: z.coerce.number().min(0).default(0),
     actual: z.coerce.number().min(0).default(0),
   }),
+  budgetProposalUrl: z.string().url('Must be a valid link').optional().or(z.literal('')),
   startDate: z.string().optional().or(z.literal('')),
   endDate: z.string().optional().or(z.literal('')),
   targetBeneficiaries: z.string().optional(),

@@ -19,6 +19,7 @@ const emptyProject: CreateProjectFormValues = {
   leads: [],
   committeeMembers: [],
   budget: { estimated: 0, actual: 0 },
+  budgetProposalUrl: '',
   startDate: '',
   endDate: '',
   targetBeneficiaries: '',
@@ -61,6 +62,7 @@ export default function CreateProjectModal({ isOpen, onClose, projectToEdit }: C
           estimated: projectToEdit.budget?.estimated || 0,
           actual: projectToEdit.budget?.actual || 0,
         },
+        budgetProposalUrl: projectToEdit.budgetProposalUrl || '',
         startDate: projectToEdit.startDate ? projectToEdit.startDate.substring(0, 16) : '',
         endDate: projectToEdit.endDate ? projectToEdit.endDate.substring(0, 16) : '',
         targetBeneficiaries: projectToEdit.targetBeneficiaries || '',
@@ -82,6 +84,8 @@ export default function CreateProjectModal({ isOpen, onClose, projectToEdit }: C
     else delete submitData.startDate;
     if (submitData.endDate) submitData.endDate = new Date(submitData.endDate).toISOString();
     else delete submitData.endDate;
+    // The backend rejects an empty string for the optional URL field — omit it entirely.
+    if (!submitData.budgetProposalUrl) delete submitData.budgetProposalUrl;
 
     if (isEditing) {
       updateMutation.mutate(
@@ -105,12 +109,12 @@ export default function CreateProjectModal({ isOpen, onClose, projectToEdit }: C
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-zinc-900 rounded-2xl shadow-xl w-full max-w-2xl my-auto">
-        <div className="flex justify-between items-center p-6 border-b border-zinc-100 dark:border-zinc-800">
-          <h2 className="text-xl font-bold text-zinc-900 dark:text-white">
+      <div className="bg-white dark:bg-zinc-900 rounded-lg shadow-xl w-full max-w-2xl my-auto">
+        <div className="flex justify-between items-center p-6 border-b border-slate-100 dark:border-zinc-800">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
             {isEditing ? 'Edit Project' : 'Create New Project'}
           </h2>
-          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -177,6 +181,13 @@ export default function CreateProjectModal({ isOpen, onClose, projectToEdit }: C
           </div>
 
           <div>
+            <label className="input-label">Proposed Budget Attachment Link</label>
+            <input type="text" placeholder="https://drive.google.com/..." className="input-field" {...register('budgetProposalUrl')} />
+            {errors.budgetProposalUrl && <p className="input-error">{errors.budgetProposalUrl.message}</p>}
+            <p className="text-xs text-slate-400 dark:text-zinc-500 mt-1">Required before this proposal can be approved. You can also add it at approval time.</p>
+          </div>
+
+          <div>
             <label className="input-label">Project Leads (Hold Ctrl to select multiple)</label>
             <select
               multiple
@@ -212,7 +223,7 @@ export default function CreateProjectModal({ isOpen, onClose, projectToEdit }: C
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Sponsors / Partner Organizations</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-zinc-300">Sponsors / Partner Organizations</label>
               <button
                 type="button"
                 onClick={() => sponsorsArray.append({ name: '', contactInfo: '' })}
@@ -239,21 +250,21 @@ export default function CreateProjectModal({ isOpen, onClose, projectToEdit }: C
                   <button
                     type="button"
                     onClick={() => sponsorsArray.remove(index)}
-                    className="p-2 text-zinc-400 hover:text-red-600 dark:hover:text-red-400"
+                    className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               ))}
               {sponsorsArray.fields.length === 0 && (
-                <p className="text-xs text-zinc-400 dark:text-zinc-500">No sponsors added yet.</p>
+                <p className="text-xs text-slate-400 dark:text-zinc-500">No sponsors added yet.</p>
               )}
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">External Links (proposal doc, photo album, etc.)</label>
+              <label className="text-sm font-medium text-slate-700 dark:text-zinc-300">External Links (proposal doc, photo album, etc.)</label>
               <button
                 type="button"
                 onClick={() => linksArray.append({ label: '', url: '' })}
@@ -285,19 +296,19 @@ export default function CreateProjectModal({ isOpen, onClose, projectToEdit }: C
                   <button
                     type="button"
                     onClick={() => linksArray.remove(index)}
-                    className="p-2 text-zinc-400 hover:text-red-600 dark:hover:text-red-400"
+                    className="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               ))}
               {linksArray.fields.length === 0 && (
-                <p className="text-xs text-zinc-400 dark:text-zinc-500">No external links added yet.</p>
+                <p className="text-xs text-slate-400 dark:text-zinc-500">No external links added yet.</p>
               )}
             </div>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-zinc-800">
             <button type="button" onClick={onClose} className="btn-ghost flex-1">
               Cancel
             </button>

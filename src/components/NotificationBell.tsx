@@ -98,9 +98,9 @@ export default function NotificationBell() {
       {showDropdown && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setShowDropdown(false)} />
-          <div className="absolute right-0 bottom-full mb-2 w-80 bg-white dark:bg-zinc-900 rounded-xl shadow-lg shadow-zinc-900/10 overflow-hidden z-20 border border-zinc-200 dark:border-zinc-800">
-            <div className="flex items-center justify-between px-4 py-3 bg-zinc-50 dark:bg-zinc-800/60 border-b border-zinc-200 dark:border-zinc-800">
-              <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">Notifications</h3>
+          <div className="absolute right-0 top-full mt-2 w-96 bg-white dark:bg-zinc-900 rounded-lg shadow-lg shadow-slate-900/10 overflow-hidden z-20 border border-slate-200 dark:border-zinc-800">
+            <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-zinc-800/60 border-b border-slate-200 dark:border-zinc-800">
+              <h3 className="text-sm font-semibold text-slate-800 dark:text-zinc-100">Notifications</h3>
               <button
                 onClick={() => markAsRead('all')}
                 className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
@@ -108,21 +108,27 @@ export default function NotificationBell() {
                 Mark all read
               </button>
             </div>
-            <div className="max-h-72 overflow-y-auto">
+            <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800/80">
               {notifications.length === 0 ? (
-                <p className="p-6 text-sm text-zinc-400 dark:text-zinc-500 text-center">No notifications</p>
+                <p className="p-6 text-sm text-slate-400 dark:text-zinc-500 text-center">No notifications</p>
               ) : (
                 notifications.map((n) => (
                   <div
                     key={n._id}
-                    className={`px-4 py-3 border-b border-zinc-100 dark:border-zinc-800/80 last:border-0 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 cursor-pointer transition-colors ${n.read ? 'opacity-60' : 'bg-primary-50/50 dark:bg-primary-500/5'}`}
+                    className={`relative flex gap-3 px-4 py-3 hover:bg-slate-50 dark:hover:bg-zinc-800/60 cursor-pointer transition-colors ${!n.read ? 'bg-primary-50/40 dark:bg-primary-500/5' : ''}`}
                     onClick={() => {
                       if (!n.read) markAsRead(n._id);
                       setShowDropdown(false);
                     }}
                   >
-                    <p className="text-sm text-zinc-800 dark:text-zinc-200">{n.message}</p>
-                    <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">{new Date(n.createdAt).toLocaleTimeString()}</p>
+                    {!n.read && <span className="absolute left-0 top-0 bottom-0 w-1 bg-primary-600" />}
+                    <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${!n.read ? 'bg-primary-100 dark:bg-primary-500/15 text-primary-600 dark:text-primary-400' : 'bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500'}`}>
+                      <Bell size={15} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className={`text-sm text-slate-800 dark:text-zinc-200 ${!n.read ? 'font-semibold' : ''}`}>{n.message}</p>
+                      <p className="text-xs text-slate-400 dark:text-zinc-500 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+                    </div>
                   </div>
                 ))
               )}

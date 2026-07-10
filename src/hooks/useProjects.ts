@@ -9,6 +9,7 @@ export interface Project {
   leads: any[];
   committeeMembers: any[];
   budget: { estimated: number; actual: number };
+  budgetProposalUrl?: string;
   startDate?: string;
   endDate?: string;
   targetBeneficiaries?: string;
@@ -72,6 +73,37 @@ export function useUpdateProjectStatus() {
   return useMutation({
     mutationFn: async ({ id, status, comments }: { id: string; status: string; comments?: string }) => {
       const res = await apiClient.patch(`/projects/${id}/status`, { status, comments });
+      return res.data;
+    },
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
+      queryClient.invalidateQueries({ queryKey: ['project', id] });
+    }
+  });
+}
+
+// Accept a proposal — officer-only (President / Vice President / Secretary / Treasurer).
+// A proposed-budget attachment link is mandatory; supply it here if the proposal lacks one.
+export function useApproveProject() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, budgetProposalUrl, comments }: { id: string; budgetProposalUrl?: string; comments?: string }) => {
+      const res = await apiClient.patch(`/projects/${id}/approve`, { budgetProposalUrl, comments });
+      return res.data;
+    },
+    onSuccess: (_, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
+      queryClient.invalidateQueries({ queryKey: ['project', id] });
+    }
+  });
+}
+
+// Reject a proposal — same officer-only restriction as approval.
+export function useRejectProject() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, comments }: { id: string; comments?: string }) => {
+      const res = await apiClient.patch(`/projects/${id}/reject`, { comments });
       return res.data;
     },
     onSuccess: (_, { id }) => {

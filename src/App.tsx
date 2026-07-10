@@ -10,6 +10,7 @@ import CalendarPage from './pages/CalendarPage';
 import EventQRPage from './pages/EventQRPage';
 import AttendanceDashboardPage from './pages/AttendanceDashboardPage';
 import ScannerPage from './pages/ScannerPage';
+import EventScannerPage from './pages/EventScannerPage';
 import EventAttendancePage from './pages/EventAttendancePage';
 import MinutesEditorPage from './pages/MinutesEditorPage';
 import MinutesViewerPage from './pages/MinutesViewerPage';
@@ -19,6 +20,7 @@ import ActionItemsDashboard from './pages/ActionItemsDashboard';
 import ReportsDashboardPage from './pages/ReportsDashboardPage';
 import ReportViewerPage from './pages/ReportViewerPage';
 import MemberManagementPage from './pages/MemberManagementPage';
+import ProfilePage from './pages/ProfilePage';
 import Layout from './components/Layout';
 import { useAuthStore } from './store/authStore';
 import { SocketProvider } from './contexts/SocketContext';
@@ -49,6 +51,7 @@ function App() {
           <Route path="/calendar" element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
           <Route path="/venue-booking" element={<ProtectedRoute><VenueBookingPage /></ProtectedRoute>} />
           <Route path="/scanner" element={<ProtectedRoute><ScannerPage /></ProtectedRoute>} />
+          <Route path="/events/:id/scan" element={<ProtectedRoute><EventScannerPage /></ProtectedRoute>} />
           <Route path="/events/:id/qr" element={<ProtectedRoute><EventQRPage /></ProtectedRoute>} />
           <Route path="/events/:id/attendance" element={<ProtectedRoute><EventAttendancePage /></ProtectedRoute>} />
           <Route path="/minutes" element={<ProtectedRoute><MinutesArchivePage /></ProtectedRoute>} />
@@ -59,6 +62,7 @@ function App() {
           <Route path="/reports/:id" element={<ProtectedRoute><ReportViewerPage /></ProtectedRoute>} />
           <Route path="/attendance" element={<ProtectedRoute><AttendanceDashboardPage /></ProtectedRoute>} />
           <Route path="/members" element={<ProtectedRoute><MemberManagementPage /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
 
           {/* Redirects */}
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

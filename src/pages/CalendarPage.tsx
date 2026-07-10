@@ -6,10 +6,11 @@ import interactionPlugin from '@fullcalendar/interaction';
 import { useEvents, useDeleteEvent } from '../hooks/useEvents';
 import { useAuthStore } from '../store/authStore';
 import CreateEventModal from '../components/CreateEventModal';
-import { Plus, Trash2, Edit2, Info, Rss, Copy, Check } from 'lucide-react';
+import { Plus, Trash2, Edit2, Info, Rss, Copy, Check, ScanLine } from 'lucide-react';
 import { useSocket } from '../contexts/SocketContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import apiClient from '../api/client';
+import { Link } from 'react-router-dom';
 
 function SubscribeCalendarButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -37,13 +38,13 @@ function SubscribeCalendarButton() {
         <Rss className="w-4 h-4" /> Subscribe
       </button>
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-96 bg-white dark:bg-zinc-900 rounded-xl shadow-lg border border-zinc-200 dark:border-zinc-800 p-4 z-30">
-          <h4 className="font-bold text-zinc-900 dark:text-white mb-1 text-sm">Subscribe to this calendar</h4>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
+        <div className="absolute right-0 mt-2 w-96 bg-white dark:bg-zinc-900 rounded-lg shadow-lg border border-slate-200 dark:border-zinc-800 p-4 z-30">
+          <h4 className="font-semibold text-slate-900 dark:text-white mb-1 text-sm">Subscribe to this calendar</h4>
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mb-3">
             Add this feed URL to Google Calendar, Outlook, or any app that supports iCal subscriptions.
           </p>
           {isLoading ? (
-            <p className="text-xs text-zinc-400 dark:text-zinc-500">Loading link...</p>
+            <p className="text-xs text-slate-400 dark:text-zinc-500">Loading link...</p>
           ) : (
             <div className="flex items-center gap-2">
               <input
@@ -96,11 +97,12 @@ export default function CalendarPage() {
   }, [socket, queryClient]);
 
   const canCreate = hasPermission('events', 'create');
+  const canMarkAttendance = hasPermission('events', 'update');
 
   const formattedEvents = eventsData?.map((ev: any) => {
-    let color = '#3b82f6'; // default blue (meeting)
-    if (ev.type === 'project_session') color = '#10b981'; // emerald
-    if (ev.type === 'social') color = '#8b5cf6'; // violet
+    let color = '#004d99'; // SLIIT Blue (meeting)
+    if (ev.type === 'project_session') color = '#9e1b32'; // Rotaract Cranberry
+    if (ev.type === 'social') color = '#00423c'; // tertiary teal
 
     return {
       id: ev._id,
@@ -135,10 +137,10 @@ export default function CalendarPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight">Club Calendar</h1>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-1">View and manage upcoming events, meetings, and project milestones.</p>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Club Calendar</h1>
+          <p className="text-slate-500 dark:text-zinc-400 mt-1 text-sm">Manage all upcoming projects, meetings, and resource bookings.</p>
         </div>
         <div className="flex items-center gap-2">
           <SubscribeCalendarButton />
@@ -177,47 +179,56 @@ export default function CalendarPage() {
 
         <div className="xl:col-span-1 space-y-6">
           <div className="card">
-            <h3 className="font-bold text-zinc-900 dark:text-white mb-4">Legend</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-white mb-4">Legend</h3>
             <div className="space-y-3">
-              <div className="flex items-center gap-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                <div className="w-4 h-4 rounded-full bg-blue-500"></div> Meeting
+              <div className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                <div className="w-3 h-3 rounded-full bg-secondary-600"></div> Meeting
               </div>
-              <div className="flex items-center gap-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                <div className="w-4 h-4 rounded-full bg-emerald-500"></div> Project Session
+              <div className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                <div className="w-3 h-3 rounded-full bg-primary-600"></div> Project Session
               </div>
-              <div className="flex items-center gap-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                <div className="w-4 h-4 rounded-full bg-violet-500"></div> Social Event
+              <div className="flex items-center gap-3 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                <div className="w-3 h-3 rounded-full bg-teal-700"></div> Social Event
               </div>
             </div>
           </div>
 
           {viewingEvent ? (
-            <div className="card border-2 border-primary-100 dark:border-primary-500/30">
+            <div className="card border-primary-200 dark:border-primary-500/30">
               <div className="flex justify-between items-start mb-4">
-                <h3 className="font-bold text-lg text-zinc-900 dark:text-white">{viewingEvent.title}</h3>
-                <span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${
-                  viewingEvent.type === 'project_session' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-400' :
-                  viewingEvent.type === 'social' ? 'bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-400' :
-                  'bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-400'
-                }`}>
+                <h3 className="font-semibold text-lg text-slate-900 dark:text-white">{viewingEvent.title}</h3>
+                <span className={
+                  viewingEvent.type === 'project_session' ? 'badge-brand' :
+                  viewingEvent.type === 'social' ? 'badge-info' :
+                  'badge-info'
+                }>
                   {viewingEvent.type.replace('_', ' ')}
                 </span>
               </div>
 
               <div className="space-y-3 text-sm mb-6">
-                <p className="text-zinc-600 dark:text-zinc-400"><span className="font-medium text-zinc-900 dark:text-white">Start:</span> {new Date(viewingEvent.startTime).toLocaleString()}</p>
-                <p className="text-zinc-600 dark:text-zinc-400"><span className="font-medium text-zinc-900 dark:text-white">End:</span> {new Date(viewingEvent.endTime).toLocaleString()}</p>
-                <p className="text-zinc-600 dark:text-zinc-400"><span className="font-medium text-zinc-900 dark:text-white">Location:</span> {viewingEvent.location}</p>
+                <p className="text-slate-600 dark:text-zinc-400"><span className="font-medium text-slate-900 dark:text-white">Start:</span> {new Date(viewingEvent.startTime).toLocaleString()}</p>
+                <p className="text-slate-600 dark:text-zinc-400"><span className="font-medium text-slate-900 dark:text-white">End:</span> {new Date(viewingEvent.endTime).toLocaleString()}</p>
+                <p className="text-slate-600 dark:text-zinc-400"><span className="font-medium text-slate-900 dark:text-white">Location:</span> {viewingEvent.location}</p>
                 {viewingEvent.avenue && (
-                  <p className="text-zinc-600 dark:text-zinc-400"><span className="font-medium text-zinc-900 dark:text-white">Avenue:</span> {viewingEvent.avenue}</p>
+                  <p className="text-slate-600 dark:text-zinc-400"><span className="font-medium text-slate-900 dark:text-white">Avenue:</span> {viewingEvent.avenue}</p>
                 )}
                 {viewingEvent.description && (
-                  <p className="text-zinc-600 dark:text-zinc-400 mt-2">{viewingEvent.description}</p>
+                  <p className="text-slate-600 dark:text-zinc-400 mt-2">{viewingEvent.description}</p>
                 )}
               </div>
 
+              {canMarkAttendance && (
+                <Link
+                  to={`/events/${viewingEvent._id}/qr`}
+                  className="btn-primary w-full justify-center py-2 mb-2"
+                >
+                  <ScanLine className="w-4 h-4" /> Mark Attendance
+                </Link>
+              )}
+
               {canCreate && (
-                <div className="flex gap-2 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                <div className="flex gap-2 pt-4 border-t border-slate-100 dark:border-zinc-800">
                   <button
                     onClick={() => { setSelectedEvent(viewingEvent); setIsModalOpen(true); }}
                     className="flex-1 btn-ghost justify-center py-2"
@@ -241,7 +252,7 @@ export default function CalendarPage() {
               )}
             </div>
           ) : (
-            <div className="card text-center py-12 text-zinc-400 dark:text-zinc-600">
+            <div className="card text-center py-12 text-slate-400 dark:text-zinc-600">
               <Info className="w-8 h-8 mx-auto mb-3 opacity-50" />
               <p className="text-sm">Click on any event in the calendar to view its details.</p>
             </div>
